@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.1.0](https://github.com/absinthe-graphql/dataloader/compare/v2.0.2...v2.1.0) (2026-11-30)
+
+
+### Features
+
+* require Elixir 1.17 or later (drops support for Elixir 1.12 through 1.16) ([2b3c509](https://github.com/absinthe-graphql/dataloader/commit/2b3c50956deaf042e6a2800fae4378d64bb618b7))
+
+
+### Bug Fixes
+
+* raise when primary keys in Ecto structs are nil ([#177](https://github.com/absinthe-graphql/dataloader/issues/177)) ([2b3c509](https://github.com/absinthe-graphql/dataloader/commit/2b3c50956deaf042e6a2800fae4378d64bb618b7))
+
 ## v2.0.2 2024-12-19
 
 - Bug Fix: Generate an id for schemas without a primary key ([#173](https://github.com/absinthe-graphql/dataloader/pull/173))
