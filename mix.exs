@@ -2,28 +2,29 @@ defmodule Dataloader.Mixfile do
   use Mix.Project
 
   @source_url "https://github.com/absinthe-graphql/dataloader"
-  @version "2.0.1"
+  @version "2.0.2"
 
   def project do
     [
       app: :dataloader,
       version: @version,
-      elixir: "~> 1.12",
+      elixir: "~> 1.17",
       start_permanent: Mix.env() == :prod,
       elixirc_paths: elixirc_paths(Mix.env()),
       package: package(),
       aliases: aliases(),
       deps: deps(),
       docs: docs(),
-      preferred_cli_env: [
-        dialyzer: :test
-      ],
       dialyzer: [
         plt_core_path: "priv/plts",
         plt_add_apps: [:mix, :ecto, :ecto_sql, :opentelemetry_process_propagator],
         plt_add_deps: :apps_direct
       ]
     ]
+  end
+
+  def cli do
+    [preferred_envs: [dialyzer: :test]]
   end
 
   defp package do
@@ -88,7 +89,8 @@ defmodule Dataloader.Mixfile do
   defp aliases do
     [
       "ecto.setup": ["ecto.create", "ecto.migrate"],
-      "ecto.reset": ["ecto.drop", "ecto.setup"]
+      "ecto.reset": ["ecto.drop", "ecto.setup"],
+      test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"]
     ]
   end
 end
