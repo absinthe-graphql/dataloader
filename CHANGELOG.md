@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## v2.0.2 2024-12-19
 
-- Bug Fix: Raise error when primary keys in Ecto struct are nils. This prevents cases when dataloader is loading incorrect associations because of lack of primary key available. ([#177](https://github.com/absinthe-graphql/dataloader/pull/177))
+- Bug Fix: Generate an id for schemas without a primary key ([#173](https://github.com/absinthe-graphql/dataloader/pull/173))
+- Bug Fix: Fix custom `distinct` handling in laterals ([#174](https://github.com/absinthe-graphql/dataloader/pull/174))
 
 ## v2.0.1 2024-09-04
 
