@@ -509,6 +509,10 @@ if Code.ensure_loaded?(Ecto) do
         end
       end
 
+      # Safe: MD5 only builds an in-memory batch key for records without a primary
+      # key, so loaded records can be matched back to their batch. It isn't used
+      # for integrity, secrecy, or anything stored or exposed.
+      # sobelow_skip ["Crypto.WeakHash"]
       defp get_keys({assoc_field, opts}, %schema{} = record) when is_atom(assoc_field) do
         validate_queryable(schema)
         primary_keys = schema.__schema__(:primary_key)

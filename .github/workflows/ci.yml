@@ -27,4 +27,5 @@ jobs:
       postgres-image: "postgres:17"
       checks-elixir-version: "1.19"
       checks-otp-version: "28"
+      run-sobelow: true
     secrets: inherit
