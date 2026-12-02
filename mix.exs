@@ -69,7 +69,8 @@ defmodule Dataloader.Mixfile do
       {:postgrex, "~> 0.14", only: :test, runtime: false},
       {:dialyxir, "~> 1.3.0", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.24", only: :dev, runtime: false},
-      {:jason, "~> 1.0", only: :test}
+      {:jason, "~> 1.0", only: [:dev, :test]},
+      {:sobelow, "~> 0.14", only: [:dev, :test], runtime: false}
     ]
   end
 
