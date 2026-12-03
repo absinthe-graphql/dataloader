@@ -1,11 +1,11 @@
 # Dataloader
 
-[![Build Status](https://github.com/absinthe-graphql/dataloader/workflows/CI/badge.svg)](https://github.com/absinthe-graphql/dataloader/actions?query=workflow%3ACI)
+[![Build Status](https://github.com/absinthe-graphql/dataloader/actions/workflows/ci.yml/badge.svg)](https://github.com/absinthe-graphql/dataloader/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/hexpm/v/dataloader.svg)](https://hex.pm/packages/dataloader)
 [![Hex Docs](https://img.shields.io/badge/hex-docs-lightgreen.svg)](https://hexdocs.pm/dataloader/)
 [![Download](https://img.shields.io/hexpm/dt/dataloader.svg)](https://hex.pm/packages/dataloader)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Last Updated](https://img.shields.io/github/last-commit/absinthe-graphql/dataloader.svg)](https://github.com/absinthe-graphql/dataloader/commits/master)
+[![Last Updated](https://img.shields.io/github/last-commit/absinthe-graphql/dataloader.svg)](https://github.com/absinthe-graphql/dataloader/commits/main)
 
 Dataloader provides an easy way efficiently load data in batches. It's inspired
 by [https://github.com/facebook/dataloader](https://github.com/facebook/dataloader), although it makes some small API changes to better suit Elixir use cases.
@@ -17,12 +17,12 @@ The package can be installed by adding [`:dataloader`](https://hex.pm/packages/d
 ```elixir
 def deps do
   [
-    {:dataloader, "~> 2.0.0"}
+    {:dataloader, "~> 2.1"}
   ]
 end
 ```
 
-Note: Dataloader requires Elixir 1.10 or higher.
+Note: Dataloader requires Elixir 1.17 or higher.
 
 ## Upgrading
 
@@ -31,8 +31,7 @@ See [CHANGELOG](./CHANGELOG.md) for upgrade steps between versions.
 ## Documentation
 
 - [Dataloader hexdocs](https://hexdocs.pm/dataloader).
-- For the tutorial, guides, and general information about Absinthe-related
-  projects, see [http://absinthe-graphql.org](http://absinthe-graphql.org).
+- For using Dataloader with Absinthe, see the [Absinthe Dataloader guide](https://hexdocs.pm/absinthe/dataloader.html).
 
 ## Usage
 
@@ -80,9 +79,10 @@ Anything that implements the `Dataloader.Source` protocol can act as a source.
 ## Community
 
 The project is under constant improvement by a growing list of
-contributors, and your feedback is important. Please join us in Slack
-(`#absinthe-graphql` under the Elixir Slack account) or the Elixir Forum
-(tagged `absinthe`).
+contributors, and your feedback is important. Please join us in the
+`#absinthe-graphql` channel on the [Elixir Slack](https://elixir-slack.community)
+or the [Elixir Discord](https://discord.gg/elixir), or on the
+[Elixir Forum](https://elixirforum.com/tag/absinthe) (tagged `absinthe`).
 
 Please remember that all interactions in our official spaces follow
 our [Code of Conduct](https://github.com/absinthe-graphql/.github/blob/main/CODE_OF_CONDUCT.md).
