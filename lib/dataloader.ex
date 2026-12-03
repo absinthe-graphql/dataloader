@@ -391,19 +391,41 @@ defmodule Dataloader do
     async_safely(__MODULE__, :run_tasks, [items, fun, opts])
   end
 
+  # The caller's Logger metadata is set in each task, so anything logged while
+  # loading (such as Ecto queries) keeps it.
+  @spec async((-> any)) :: Task.t()
+  def async(fun) do
+    metadata = Logger.metadata()
+
+    do_async(fn ->
+      Logger.metadata(metadata)
+      fun.()
+    end)
+  end
+
+  @spec async_stream(Enumerable.t(), (term -> term), keyword) :: Enumerable.t()
+  def async_stream(items, fun, opts) do
+    metadata = Logger.metadata()
+
+    do_async_stream(
+      items,
+      fn item ->
+        Logger.metadata(metadata)
+        fun.(item)
+      end,
+      opts
+    )
+  end
+
   # Optionally use `async/1` and `async_stream/3` functions from
   # `opentelemetry_process_propagator` if available
   if Code.ensure_loaded?(OpentelemetryProcessPropagator.Task) do
-    @spec async((-> any)) :: Task.t()
-    defdelegate async(fun), to: OpentelemetryProcessPropagator.Task
+    defp do_async(fun), do: OpentelemetryProcessPropagator.Task.async(fun)
 
-    @spec async_stream(Enumerable.t(), (term -> term), keyword) :: Enumerable.t()
-    defdelegate async_stream(items, fun, opts), to: OpentelemetryProcessPropagator.Task
+    defp do_async_stream(items, fun, opts),
+      do: OpentelemetryProcessPropagator.Task.async_stream(items, fun, opts)
   else
-    @spec async((-> any)) :: Task.t()
-    defdelegate async(fun), to: Task
-
-    @spec async_stream(Enumerable.t(), (term -> term), keyword) :: Enumerable.t()
-    defdelegate async_stream(items, fun, opts), to: Task
+    defp do_async(fun), do: Task.async(fun)
+    defp do_async_stream(items, fun, opts), do: Task.async_stream(items, fun, opts)
   end
 end

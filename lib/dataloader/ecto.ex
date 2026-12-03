@@ -984,15 +984,8 @@ if Code.ensure_loaded?(Ecto) do
         end
       end
 
-      # Optionally use `async_stream/3` function from
-      # `opentelemetry_process_propagator` if available
-      if Code.ensure_loaded?(OpentelemetryProcessPropagator.Task) do
-        @spec async_stream(Enumerable.t(), (term -> term), keyword) :: Enumerable.t()
-        defdelegate async_stream(items, fun, opts), to: OpentelemetryProcessPropagator.Task
-      else
-        @spec async_stream(Enumerable.t(), (term -> term), keyword) :: Enumerable.t()
-        defdelegate async_stream(items, fun, opts), to: Task
-      end
+      @spec async_stream(Enumerable.t(), (term -> term), keyword) :: Enumerable.t()
+      defdelegate async_stream(items, fun, opts), to: Dataloader
     end
   end
 end

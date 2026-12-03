@@ -550,6 +550,32 @@ defmodule Dataloader.EctoTest do
              users
   end
 
+  test "propagates the Logger metadata" do
+    user = %User{username: "Ben Wilson"} |> Repo.insert!()
+    test_pid = self()
+
+    source =
+      Dataloader.Ecto.new(
+        Repo,
+        query: fn queryable, _ ->
+          send(test_pid, {:request_id, Logger.metadata()[:request_id]})
+          queryable
+        end
+      )
+
+    loader =
+      Dataloader.new()
+      |> Dataloader.add_source(Test, source)
+
+    Logger.metadata(request_id: "some_request_id")
+
+    loader
+    |> Dataloader.load(Test, User, user.id)
+    |> Dataloader.run()
+
+    assert_received {:request_id, "some_request_id"}
+  end
+
   test "run inside transaction" do
     user = %User{username: "Ben Wilson"} |> Repo.insert!()
 
