@@ -187,7 +187,7 @@ defmodule Dataloader do
         |> Stream.concat(sync_source_results)
         |> Stream.map(fn
           {_source, {:ok, {name, source}}} -> {name, source}
-          {_source, {:error, reason}} -> {:error, reason}
+          {{name, _source}, {:error, reason}} -> {name, %Dataloader.FailedSource{reason: reason}}
         end)
         |> Map.new()
 

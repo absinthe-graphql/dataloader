@@ -104,6 +104,68 @@ defmodule DataloaderTest do
     end
   end
 
+  describe "a source whose run times out" do
+    # The batches run one at a time and each finishes within the source
+    # timeout, but together they outlast the dataloader timeout (the largest
+    # source timeout + 1s), so the whole source run is killed.
+    setup do
+      slow_source =
+        Dataloader.KV.new(
+          fn _batch_key, ids ->
+            Process.sleep(100)
+            Map.new(ids, &{&1, &1})
+          end,
+          timeout: 200,
+          max_concurrency: 1
+        )
+
+      loader =
+        Dataloader.new()
+        |> Dataloader.add_source(:test, Dataloader.KV.new(&query(&1, &2), timeout: 200))
+        |> Dataloader.add_source(:slow, slow_source)
+
+      loader =
+        Enum.reduce(1..13, loader, fn batch_number, loader ->
+          Dataloader.load(loader, :slow, {:batch, batch_number}, 1)
+        end)
+
+      [loader: loader]
+    end
+
+    test "get/4 raises the timeout and other sources keep loading", %{loader: loader} do
+      loader =
+        loader
+        |> Dataloader.load(:test, :users, "ben")
+        |> Dataloader.run()
+
+      assert_raise Dataloader.GetError, ":timeout", fn ->
+        Dataloader.get(loader, :slow, {:batch, 1}, 1)
+      end
+
+      loader =
+        loader
+        |> Dataloader.load(:slow, {:batch, 1}, 2)
+        |> Dataloader.load(:test, :users, "bruce")
+        |> Dataloader.run()
+
+      assert_raise Dataloader.GetError, ":timeout", fn ->
+        Dataloader.get(loader, :slow, {:batch, 1}, 2)
+      end
+
+      assert [id: "bruce", username: "Bruce Williams"] ==
+               Dataloader.get(loader, :test, :users, "bruce")
+    end
+
+    test "get/4 returns an {:error, :timeout} tuple with the tuples policy", %{loader: loader} do
+      loader =
+        %{loader | options: Keyword.put(loader.options, :get_policy, :tuples)}
+        |> Dataloader.run()
+
+      assert {:error, :timeout} == Dataloader.get(loader, :slow, {:batch, 1}, 1)
+      assert [{:error, :timeout}] == Dataloader.get_many(loader, :slow, {:batch, 1}, [1])
+    end
+  end
+
   describe "get methods when configured to raise an error" do
     test "get/4 returns a value when successful", %{loader: loader} do
       result =
