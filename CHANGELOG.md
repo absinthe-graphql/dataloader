@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.1](https://github.com/absinthe-graphql/dataloader/compare/v2.1.0...v2.1.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* Remove unused require Logger ([#187](https://github.com/absinthe-graphql/dataloader/issues/187)) ([be2d1b5](https://github.com/absinthe-graphql/dataloader/commit/be2d1b5cdb696d692da52a11ef24337687322970))
+
 ## [2.1.0](https://github.com/absinthe-graphql/dataloader/compare/v2.0.2...v2.1.0) (2026-11-30)
 
 
