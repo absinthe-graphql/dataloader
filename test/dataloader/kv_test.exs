@@ -217,6 +217,18 @@ defmodule Dataloader.KVTest do
     assert context_value == "some_value"
   end
 
+  test "propagates the Logger metadata", %{loader: loader} do
+    Logger.metadata(request_id: "some_request_id")
+
+    metadata_value =
+      loader
+      |> Dataloader.load(Test, :logger_metadata, :request_id)
+      |> Dataloader.run()
+      |> Dataloader.get(Test, :logger_metadata, :request_id)
+
+    assert metadata_value == "some_request_id"
+  end
+
   defp query(batch_key, ids, test_pid) do
     send(test_pid, :querying)
 
@@ -230,6 +242,10 @@ defmodule Dataloader.KVTest do
 
   defp query(:otel_context, key) do
     {key, OpenTelemetry.Ctx.get_value(key, nil)}
+  end
+
+  defp query(:logger_metadata, key) do
+    {key, Logger.metadata()[key]}
   end
 
   defp query(batch_key, id) do
