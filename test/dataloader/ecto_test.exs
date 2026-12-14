@@ -227,6 +227,52 @@ defmodule Dataloader.EctoTest do
     refute_receive(:querying)
   end
 
+  test "repo_opts can be given per load", %{loader: loader, test: test} do
+    self = self()
+
+    :ok =
+      :telemetry.attach(
+        "#{__MODULE__}_#{test}",
+        [:dataloader, :test_repo, :query],
+        fn _name, _measurements, metadata, _ ->
+          send(self, {:repo_query, metadata.source, metadata.options})
+        end,
+        nil
+      )
+
+    user = %User{username: "Ben Wilson"} |> Repo.insert!()
+    post = %Post{user_id: user.id} |> Repo.insert!()
+
+    user_key = {User, repo_opts: [telemetry_options: [load: :user]]}
+    posts_key = {:posts, repo_opts: [telemetry_options: [load: :posts]]}
+
+    loader =
+      loader
+      |> Dataloader.load(Test, user_key, user.id)
+      |> Dataloader.load(Test, posts_key, user)
+      |> Dataloader.run()
+
+    assert user == Dataloader.get(loader, Test, user_key, user.id)
+    assert [post] == Dataloader.get(loader, Test, posts_key, user)
+
+    assert_receive {:repo_query, "users", [load: :user]}
+    assert_receive {:repo_query, "posts", [load: :posts]}
+  end
+
+  test "a per load prefix wins over the parent's prefix", %{loader: loader} do
+    user = %User{username: "Ben Wilson"} |> Repo.insert!() |> Ecto.put_meta(prefix: "public")
+    posts_key = {:posts, repo_opts: [prefix: "nonexistent"]}
+
+    loader =
+      loader
+      |> Dataloader.load(Test, posts_key, user)
+      |> Dataloader.run()
+
+    assert_raise Dataloader.GetError, ~r/nonexistent\.posts/, fn ->
+      Dataloader.get(loader, Test, posts_key, user)
+    end
+  end
+
   test "loading something from cache doesn't change the loader", %{loader: loader} do
     user = %User{username: "Ben Wilson"} |> Repo.insert!()
 
