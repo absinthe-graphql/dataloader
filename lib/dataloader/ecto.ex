@@ -298,6 +298,14 @@ if Code.ensure_loaded?(Ecto) do
     ```
     Dataloader.Ecto.new(MyApp.Repo, repo_opts: [prefix: "tenant"])
     ```
+
+    Repo options can also be given for a single load with the `:repo_opts`
+    param. They are merged over the source's `repo_opts` and are not passed
+    to the `query` function:
+
+    ```
+    Dataloader.load(loader, Accounts, {:users, repo_opts: [prefix: "tenant"]}, organization)
+    ```
     """
     @spec new(Ecto.Repo.t(), [opt]) :: t
     def new(repo, opts \\ []) do
@@ -675,9 +683,11 @@ if Code.ensure_loaded?(Ecto) do
            ) do
         inputs = Enum.map(entries, &elem(&1, 0))
 
+        {load_repo_opts, opts} = Map.pop(opts, :repo_opts, [])
+
         query = source.query.(queryable, opts)
 
-        repo_opts = Keyword.put(source.repo_opts, :caller, pid)
+        repo_opts = source.repo_opts |> Keyword.merge(load_repo_opts) |> Keyword.put(:caller, pid)
 
         cardinality_mapper = cardinality_mapper(cardinality, queryable)
 
@@ -706,8 +716,9 @@ if Code.ensure_loaded?(Ecto) do
 
       defp run_batch({{:assoc, schema, pid, field, queryable, opts} = key, records}, source) do
         {ids, records} = Enum.unzip(records)
+        {load_repo_opts, opts} = Map.pop(opts, :repo_opts, [])
         query = source.query.(queryable, opts) |> Ecto.Queryable.to_query()
-        repo_opts = Keyword.put(source.repo_opts, :caller, pid)
+        repo_opts = source.repo_opts |> Keyword.merge(load_repo_opts) |> Keyword.put(:caller, pid)
         empty = schema |> struct |> Map.fetch!(field)
         records = records |> Enum.map(&Map.put(&1, field, empty))
 
